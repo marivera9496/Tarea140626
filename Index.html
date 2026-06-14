@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <link rel="stylesheet" href="Styles3.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous"> 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="/apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="/apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="/apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="/apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192"  href="/android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
+    <meta name="theme-color" content="#ffffff">
+</head>
+<body>
+    
+    <header>
+        
+        <div class="header-left">
+             <img id="logo" src="logo.png" alt="logo">
+            <h1 id="titulo">TGIF</h1>
+        </div>
+
+    </header>
+    <main class="container mt-4">
+        <h2 id="Subtitulo"><i class="bi bi-envelope"></i>Senators</h2>
+
+        <p>First convened in 1789, the composition and powers
+            of the Senate are established in Article One of the U.S.
+            Constitution. Each state is represented by two senators,
+            regardless of population, who serve staggered six-year terms.
+            The Senate has several exclusive powers not granted to the
+            House, including consenting to treaties as a precondition
+            to their ratification and consenting to or confirming
+            appointments of Cabinet secretaries, federal judges,
+            other federal executive officials, military officers,
+            regulatory officials, ambassadors, and other federal
+            uniformed officers, as well as trial of federal officials
+            impeached by the House.
+        </p>
+
+        <div id="filters">
+        <label>
+            <input type="checkbox" class="party-filter" value="D" checked>
+            Democrat
+        </label>
+
+        <label>
+            <input type="checkbox" class="party-filter" value="R" checked>
+            Republican
+        </label>
+
+        <label>
+            <input type="checkbox" class="party-filter" value="ID" checked>
+            Independent
+        </label>
+        </div>
+        <select id="stateFilter" class="form-select mb-3"></select>
+       
+        <table class="table table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Party</th>
+                    <th>State</th>
+                    <th>Years in Office</th>
+                    <th>% Votes with Party</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+
+
+        
+    </main> 
+     <footer>
+     <p>© 2021 TGIF | All Rights Reserved</p>
+    </footer>     
+     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+    <script type="module">
+        
+        import { fetchJson, makeMemberRows, makeStatesMenu } from './script.js';
+
+        function getSelectedParties() {
+        return Array.from(document.querySelectorAll('.party-filter'))
+            .filter(cb => cb.checked)
+            .map(cb => cb.value);
+        }
+
+        Promise.all([
+        fetchJson('Senate.json'),
+        fetchJson('States.json')
+        ]).then(([senateData, statesData]) => {
+
+        const members = senateData.results[0].members;
+
+        const tbody = document.querySelector("tbody");
+        const stateSelect = document.querySelector("#stateFilter");
+
+        stateSelect.innerHTML = makeStatesMenu(statesData);
+
+        function updateTable() {
+            const selectedParties = getSelectedParties();
+            const selectedState = stateSelect.value;
+
+            tbody.innerHTML = makeMemberRows(
+            members,
+            selectedParties,
+            selectedState
+            );
+        }
+
+        updateTable();
+
+        document.querySelectorAll('.party-filter')
+            .forEach(cb => cb.addEventListener('change', updateTable));
+
+        stateSelect.addEventListener('change', updateTable);
+
+        });
+    </script>
+
+
+    </body>
+</html>
